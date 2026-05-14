@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Restaurant Menu - Table Service</title>
+    <style>
+        /* 全局样式 - 高对比度保证无障碍 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+            background: #1a1a2e;
+            color: #f0f0f0;
+            line-height: 1.5;
+            padding: 20px;
+        }
+        
+        .menu-container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: #0f3460;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+        
+        .menu-header {
+            background: #e94560;
+            padding: 30px 20px;
+            text-align: center;
+        }
+        
+        .menu-header h1 {
+            font-size: 28px;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+        
+        .menu-header p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+        
+        .category {
+            margin: 25px 20px;
+        }
+        
+        .category h2 {
+            font-size: 24px;
+            color: #e94560;
+            border-left: 4px solid #e94560;
+            padding-left: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .menu-list {
+            list-style: none;
+        }
+        
+        .menu-item {
+            background: #16213e;
+            margin-bottom: 12px;
+            padding: 15px;
+            border-radius: 12px;
+            transition: transform 0.2s;
+        }
+        
+        .menu-item:focus-within {
+            outline: 3px solid #e94560;
+            transform: scale(1.01);
+        }
+        
+        .item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            margin-bottom: 8px;
+        }
+        
+        .item-name {
+            font-size: 18px;
+            font-weight: 600;
+        }
+        
+        .item-price {
+            font-size: 18px;
+            font-weight: 700;
+            color: #e94560;
+        }
+        
+        .item-desc {
+            font-size: 14px;
+            color: #a0a0a0;
+            margin-bottom: 12px;
+        }
+        
+        .item-allergens {
+            font-size: 12px;
+            color: #f4a261;
+            margin-bottom: 12px;
+        }
+        
+        .order-btn {
+            background: #e94560;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 25px;
+            color: white;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        
+        .order-btn:hover,
+        .order-btn:focus {
+            background: #ff6b8a;
+            outline: 2px solid white;
+        }
+        
+        .order-summary {
+            background: #16213e;
+            margin: 20px;
+            padding: 20px;
+            border-radius: 15px;
+            border-top: 3px solid #e94560;
+        }
+        
+        .order-summary h3 {
+            font-size: 20px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        #cart-items {
+            list-style: none;
+            margin-bottom: 15px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        
+        #cart-items li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid #2a3a5e;
+        }
+        
+        .cart-item-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex: 1;
+        }
+        
+        .cart-item-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .decrease-btn {
+            background: #e94560;
+            border: none;
+            padding: 4px 10px;
+            border-radius: 15px;
+            color: white;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        
+        .decrease-btn:hover,
+        .decrease-btn:focus {
+            background: #ff6b8a;
+            outline: 2px solid white;
+        }
+        
+        .cart-total {
+            font-size: 20px;
+            font-weight: bold;
+            text-align: right;
+            padding-top: 10px;
+            border-top: 2px solid #e94560;
+        }
+        
+        .call-waiter-btn {
+            background: #f4a261;
+            border: none;
+            padding: 12px;
+            border-radius: 30px;
+            color: #1a1a2e;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 15px;
+            width: 100%;
+        }
+        
+        .call-waiter-btn:hover,
+        .call-waiter-btn:focus {
+            background: #ffb347;
+            outline: 2px solid white;
+        }
+        
+        .call-waiter-btn:disabled {
+            background: #666;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+        
+        .confirm-message {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 10px;
+            text-align: center;
+            display: none;
+        }
+        
+        .confirm-message.show {
+            display: block;
+            background: #2a6f4f;
+        }
+        
+        .ordered-status {
+            color: #4ade80;
+            font-style: italic;
+        }
+        
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+            .menu-header h1 {
+                font-size: 24px;
+            }
+            .item-name {
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="menu-container">
+    <div class="menu-header">
+        <h1>TableTalk Restaurant</h1>
+        <p>Table <span id="table-number">01</span> | Scan to order</p>
+    </div>
+    
+    <div class="category">
+        <h2 id="appetizers-heading">🍽️ Starters</h2>
+        <ul class="menu-list" aria-labelledby="appetizers-heading" id="appetizers-list"></ul>
+    </div>
+    
+    <div class="category">
+        <h2 id="mains-heading">🥩 Main Courses</h2>
+        <ul class="menu-list" aria-labelledby="mains-heading" id="mains-list"></ul>
+    </div>
+    
+    <div class="category">
+        <h2 id="beverages-heading">🍷 Drinks</h2>
+        <ul class="menu-list" aria-labelledby="beverages-heading" id="beverages-list"></ul>
+    </div>
+    
+    <div class="order-summary">
+        <h3>📋 Your Order</h3>
+        <ul id="cart-items"><li style="color: #888;">暂无点餐</li></ul>
+        <div class="cart-total">Total: $<span id="cart-total">0.00</span></div>
+        <button class="call-waiter-btn" id="submit-order-btn" aria-label="Submit order">🛎️ Submit Order </button>
+        <div id="confirm-message" class="confirm-message" aria-live="polite">✅ Order submitted! Waiter is coming.</div>
+    </div>
+</div>
+
+<script>
+    // 后端 API 地址（请根据实际 IP 修改）
+    const BACKEND_URL = 'http://192.168.226.221:5000/new_order';
+
+    const menuItems = {
+        appetizers: [
+            { id: "001", name: "Caesar Salad", price: 12.99, desc: "Crisp romaine lettuce, croutons, shaved parmesan, and creamy Caesar dressing.", allergens: "Contains: Gluten, Dairy" },
+            { id: "002", name: "Grilled Prawns with Garlic Butter", price: 16.99, desc: "Juicy tiger prawns grilled in a rich garlic herb butter, served with lemon wedges.", allergens: "Contains: Shellfish, Dairy" },
+            { id: "003", name: "Smoked Salmon & Dill Cream", price: 14.99, desc: "Slices of Norwegian smoked salmon with a dollop of dill cream cheese and capers.", allergens: "Contains: Fish, Dairy" },
+            { id: "004", name: "Crispy Calamari Rings", price: 13.99, desc: "Lightly battered squid rings fried to golden perfection, served with tangy tartar sauce.", allergens: "Contains: Molluscs, Fish" },
+            { id: "005", name: "Burrata & Cherry Tomatoes", price: 15.99, desc: "Creamy burrata cheese served with roasted cherry tomatoes, fresh basil, and balsamic glaze.", allergens: "Contains: Dairy, Gluten" }
+        ],
+        mains: [
+            { id: "101", name: "Pan-Seared Salmon Fillet", price: 26.99, desc: "Atlantic salmon with a lemon-dill butter sauce, served with seasonal vegetables.", allergens: "Contains: Fish" },
+            { id: "102", name: "Ribeye Steak (12oz)", price: 35.99, desc: "Grilled prime ribeye steak topped with herb butter, served with mashed potatoes.", allergens: "Contains: Dairy" },
+            { id: "103", name: "Wild Mushroom Risotto", price: 21.99, desc: "Creamy Arborio rice cooked with wild mushrooms and finished with parmesan cheese.", allergens: "Contains: Dairy" },
+            { id: "104", name: "Roasted Duck Breast", price: 29.99, desc: "Pan-seared duck breast with a citrus orange reduction, served with roasted potatoes.", allergens: "Contains: None" },
+            { id: "105", name: "Spaghetti Bolognese", price: 19.99, desc: "Classic slow-cooked beef ragu with San Marzano tomatoes and parmesan cheese.", allergens: "Contains: Gluten, Dairy" },
+            { id: "106", name: "New Zealand Lamb Chops", price: 32.99, desc: "Herb-crusted lamb chops served with mint jus and roasted root vegetables.", allergens: "Contains: None" },
+            { id: "107", name: "Seafood Linguine", price: 24.99, desc: "Linguine pasta tossed with shrimp, mussels, and calamari in a white wine tomato sauce.", allergens: "Contains: Crustaceans, Molluscs, Fish, Gluten" },
+            { id: "108", name: "Grilled Chicken Supreme", price: 22.99, desc: "Free-range chicken breast marinated in herbs, served with a side of ratatouille.", allergens: "Contains: None" },
+            { id: "109", name: "Beef Stroganoff", price: 23.99, desc: "Tender strips of beef in a creamy mushroom and onion sauce, served over egg noodles.", allergens: "Contains: Dairy, Gluten" },
+            { id: "110", name: "Eggplant Parmigiana", price: 18.99, desc: "Breaded eggplant layered with mozzarella and tomato sauce, baked until bubbly.", allergens: "Contains: Dairy, Gluten" }
+        ],
+        beverages: [
+            { id: "201", name: "House Red Wine", price: 9.00, desc: "A smooth blend of Merlot and Cabernet Sauvignon (Glass).", allergens: "Contains: Sulphites" },
+            { id: "202", name: "Sparkling Water", price: 3.50, desc: "330ml Bottle.", allergens: "Contains: None" },
+            { id: "203", name: "Fresh Orange Juice", price: 4.50, desc: "Squeezed daily, 250ml serving.", allergens: "Contains: None" },
+            { id: "204", name: "Iced Latte", price: 5.50, desc: "Espresso blended with cold milk and ice.", allergens: "Contains: Dairy" },
+            { id: "205", name: "Craft Lemonade", price: 4.00, desc: "Homemade lemonade with fresh mint and a splash of soda.", allergens: "Contains: None" }
+        ]
+    };
+
+    let cart = [];
+    let orderSubmitted = false;
+
+    function generateMenu() {
+        renderCategory("appetizers", menuItems.appetizers);
+        renderCategory("mains", menuItems.mains);
+        renderCategory("beverages", menuItems.beverages);
+    }
+
+    function renderCategory(categoryId, items) {
+        const container = document.getElementById(`${categoryId}-list`);
+        if (!container) return;
+        container.innerHTML = "";
+        items.forEach(item => {
+            const li = document.createElement("li");
+            li.className = "menu-item";
+            li.setAttribute("aria-label", `${item.name}, ${item.desc}, price ${formatPrice(item.price)}`);
+            li.innerHTML = `
+                <div class="item-header">
+                    <span class="item-name">${item.name}</span>
+                    <span class="item-price">${formatPrice(item.price)}</span>
+                </div>
+                <div class="item-desc">${item.desc}</div>
+                <div class="item-allergens">⚠️ ${item.allergens}</div>
+                <button class="order-btn" data-id="${item.id}" data-name="${item.name}" data-price="${item.price}">+ Add to Order</button>
+            `;
+            container.appendChild(li);
+        });
+        document.querySelectorAll(`#${categoryId}-list .order-btn`).forEach(btn => {
+            btn.addEventListener("click", (e) => {
+                if (orderSubmitted) {
+                    orderSubmitted = false;
+                    document.getElementById("submit-order-btn").disabled = false;
+                }
+                addToCart(btn.getAttribute("data-id"), btn.getAttribute("data-name"), parseFloat(btn.getAttribute("data-price")));
+            });
+        });
+    }
+
+    function formatPrice(price) { return `$${price.toFixed(2)}`; }
+
+    function addToCart(id, name, price) {
+        const existing = cart.find(item => item.id === id);
+        if (existing) existing.quantity++;
+        else cart.push({ id, name, price, quantity: 1 });
+        updateCartDisplay();
+        if (window.navigator && window.navigator.vibrate) window.navigator.vibrate(50);
+    }
+
+    function decreaseQuantity(id) {
+        const idx = cart.findIndex(item => item.id === id);
+        if (idx === -1) return;
+        if (orderSubmitted) {
+            orderSubmitted = false;
+            document.getElementById("submit-order-btn").disabled = false;
+        }
+        if (cart[idx].quantity > 1) cart[idx].quantity--;
+        else cart.splice(idx, 1);
+        updateCartDisplay();
+    }
+
+    function updateCartDisplay() {
+        const cartContainer = document.getElementById("cart-items");
+        const totalSpan = document.getElementById("cart-total");
+        if (cart.length === 0) {
+            cartContainer.innerHTML = '<li style="color: #888;">暂无点餐</li>';
+            totalSpan.textContent = "0.00";
+            return;
+        }
+        let total = 0;
+        cartContainer.innerHTML = "";
+        cart.forEach(item => {
+            const itemTotal = item.price * item.quantity;
+            total += itemTotal;
+            const li = document.createElement("li");
+            const statusText = orderSubmitted ? '<span class="ordered-status"> - Ordered</span>' : '';
+            li.innerHTML = `
+                <div class="cart-item-row">
+                    <div class="cart-item-info">
+                        <button class="decrease-btn" data-id="${item.id}" aria-label="Decrease quantity of ${item.name}">- Remove</button>
+                        <span>${item.name} x${item.quantity}${statusText}</span>
+                    </div>
+                    <span>${formatPrice(itemTotal)}</span>
+                </div>
+            `;
+            cartContainer.appendChild(li);
+        });
+        document.querySelectorAll('.decrease-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => decreaseQuantity(btn.getAttribute('data-id')));
+        });
+        totalSpan.textContent = total.toFixed(2);
+    }
+
+    const submitBtn = document.getElementById("submit-order-btn");
+    const confirmMsgDiv = document.getElementById("confirm-message");
+
+    submitBtn.addEventListener("click", async () => {
+        if (cart.length === 0) {
+            const msg = document.createElement("div");
+            msg.setAttribute("role", "alert");
+            msg.style.position = "absolute";
+            msg.style.width = "1px";
+            msg.style.height = "1px";
+            msg.style.padding = "0";
+            msg.style.margin = "-1px";
+            msg.style.overflow = "hidden";
+            msg.style.clip = "rect(0,0,0,0)";
+            msg.textContent = "Please add items to your order before calling the waiter.";
+            document.body.appendChild(msg);
+            setTimeout(() => msg.remove(), 3000);
+            return;
+        }
+
+        const orderData = {
+            table: parseInt(document.getElementById("table-number").textContent),
+            items: cart.map(item => ({ id: item.id, name: item.name, quantity: item.quantity, price: item.price })),
+            total: parseFloat(document.getElementById("cart-total").textContent),
+            timestamp: new Date().toISOString()
+        };
+
+        console.log("Sending order:", orderData);
+
+        try {
+            const response = await fetch(BACKEND_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(orderData)
+            });
+            if (response.ok) {
+                confirmMsgDiv.classList.add("show");
+                submitBtn.disabled = true;
+                orderSubmitted = true;
+                updateCartDisplay();
+                if (window.navigator && window.navigator.vibrate) window.navigator.vibrate([100, 50, 100]);
+                setTimeout(() => confirmMsgDiv.classList.remove("show"), 5000);
+            } else {
+                alert("Order failed. Please try again.");
+            }
+        } catch (err) {
+            console.error("Error submitting order:", err);
+            alert("Network error. Please check backend.");
+        }
+    });
+
+    generateMenu();
+    const urlParams = new URLSearchParams(window.location.search);
+    const tableParam = urlParams.get('table');
+    if (tableParam) document.getElementById("table-number").textContent = tableParam;
+</script>
+</body>
+</html>
